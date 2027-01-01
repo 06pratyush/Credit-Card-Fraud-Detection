@@ -34,26 +34,9 @@ fraud_percent = (df['Class'].sum() / len(df)) * 100
 print(f"Fraudulent transactions percentage: {fraud_percent:.4f}%")
 
 
-# Separate legitimate and fraudulent transactions
-legit = df[df.Class == 0]
-fraud = df[df.Class == 1]
-
-# Undersample legitimate transactions
-legit_sample = legit.sample(n=len(fraud)*4, random_state=42)  # 4x fraud samples
-
-balanced_df = pd.concat([legit_sample, fraud], axis=0)
-
-print("Before balancing:", df.Class.value_counts())
-print("After balancing:", balanced_df.Class.value_counts())
-
-sns.countplot(x='Class', data=balanced_df)
-plt.title('Balanced Dataset')
-plt.show()
-
-
-# Features and target
-X = balanced_df.drop('Class', axis=1)
-y = balanced_df['Class']
+# Features and target. All legitimate transactions are kept, so the test set has the real fraud rate.
+X = df.drop('Class', axis=1)
+y = df['Class']
 
 # Train-test split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
@@ -83,7 +66,7 @@ print("🔹 Decision Tree Results:")
 print(classification_report(y_test, y_pred_dt))
 
 
-rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
 rf.fit(X_train, y_train)
 
 y_pred_rf = rf.predict(X_test)
